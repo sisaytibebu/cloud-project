@@ -1,22 +1,7 @@
-const AWS = require("aws-sdk");
-
-const s3 = new AWS.S3({
-  endpoint: process.env.LOCALSTACK_URL || "http://localhost:4566",
-  region: "us-east-1",
-  accessKeyId: "test",
-  secretAccessKey: "test",
-  s3ForcePathStyle: true,
-});
-
-const sqs = new AWS.SQS({
-  endpoint: process.env.LOCALSTACK_URL || "http://localhost:4566",
-  region: "us-east-1",
-  accessKeyId: "test",
-  secretAccessKey: "test",
-});
+const { s3, sqs } = require("./_aws");
 
 const BUCKET = process.env.BUCKET_NAME || "cloud-storage-bucket";
-const QUEUE_URL = process.env.QUEUE_URL || "http://localhost:4566/000000000000/file-events-queue";
+const QUEUE_URL = process.env.QUEUE_URL;
 
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -33,10 +18,13 @@ module.exports = async (req, res) => {
       Bucket: BUCKET, Key: key, ContentType: fileType, Expires: 300,
     });
 
-    if (userEmail) {
+    if (userEmail && QUEUE_URL) {
       await sqs.sendMessage({
         QueueUrl: QUEUE_URL,
-        MessageBody: JSON.stringify({ eventType: "FILE_UPLOADED", fileName, fileSize, userEmail, key, timestamp: new Date().toISOString() }),
+        MessageBody: JSON.stringify({
+          eventType: "FILE_UPLOADED", fileName, fileSize, userEmail, key,
+          timestamp: new Date().toISOString(),
+        }),
       }).promise();
     }
 

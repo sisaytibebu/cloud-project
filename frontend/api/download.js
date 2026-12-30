@@ -1,13 +1,4 @@
-const AWS = require("aws-sdk");
-
-const s3 = new AWS.S3({
-  endpoint: process.env.LOCALSTACK_URL || "http://localhost:4566",
-  region: "us-east-1",
-  accessKeyId: "test",
-  secretAccessKey: "test",
-  s3ForcePathStyle: true,
-});
-
+const { s3 } = require("./_aws");
 const BUCKET = process.env.BUCKET_NAME || "cloud-storage-bucket";
 
 module.exports = async (req, res) => {
