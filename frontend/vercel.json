@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": { "distDir": "build" }
+    }
+  ],
+  "routes": [
+    { "src": "/api/upload",     "dest": "/api/upload.js" },
+    { "src": "/api/list-files", "dest": "/api/list-files.js" },
+    { "src": "/api/download",   "dest": "/api/download.js" },
+    { "src": "/api/delete",     "dest": "/api/delete.js" },
+    { "src": "/api/share",      "dest": "/api/share.js" },
+    { "src": "/(.*)",           "dest": "/index.html" }
+  ],
+  "env": {
+    "LOCALSTACK_URL": "@localstack_url",
+    "BUCKET_NAME":    "cloud-storage-bucket",
+    "QUEUE_URL":      "@queue_url"
+  }
+}

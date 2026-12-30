@@ -1,54 +1,51 @@
 import axios from "axios";
 
-// LocalStack Lambda URLs via API Gateway
-const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:4566";
-const REGION = "us-east-1";
-const ACCOUNT = "000000000000";
+// In Vercel: API routes are at /api/*  (same domain, no CORS issues)
+// In local dev: proxied via package.json proxy to localhost:3000
+const API = "/api";
 
-// Direct Lambda function URL pattern for LocalStack
-const lambdaUrl = (funcName) =>
-  `${BASE_URL}/2015-03-31/functions/${funcName}/invocations`;
-
-// Helper: invoke a Lambda and parse the response
-async function invokeLambda(funcName, payload) {
-  const res = await axios.post(lambdaUrl(funcName), payload, {
-    headers: { "Content-Type": "application/json" },
-  });
-  // Lambda returns body as a string inside statusCode/body envelope
-  const data = typeof res.data.body === "string" ? JSON.parse(res.data.body) : res.data;
-  if (res.data.statusCode && res.data.statusCode >= 400) {
-    throw new Error(data.error || "Lambda error");
+async function call(endpoint, method = "GET", body = null, params = null) {
+  try {
+    const res = await axios({
+      method,
+      url: `${API}${endpoint}`,
+      data: body,
+      params,
+      headers: { "Content-Type": "application/json" },
+    });
+    return res.data;
+  } catch (err) {
+    const msg = err.response?.data?.error || err.message;
+    throw new Error(msg);
   }
-  return data;
 }
 
-// --- Upload ---
+// --- Upload: get pre-signed S3 URL (via LocalStack through Vercel API)
 export async function getUploadUrl(fileName, fileType, fileSize, userEmail) {
-  return invokeLambda("upload", { body: JSON.stringify({ fileName, fileType, fileSize, userEmail }) });
+  return call("/upload", "POST", { fileName, fileType, fileSize, userEmail });
 }
 
+// --- Upload file directly to S3 pre-signed URL
 export async function uploadFileToS3(uploadUrl, file) {
-  await axios.put(uploadUrl, file, {
-    headers: { "Content-Type": file.type },
-  });
+  await axios.put(uploadUrl, file, { headers: { "Content-Type": file.type } });
 }
 
-// --- List Files ---
+// --- List files from S3
 export async function listFiles() {
-  return invokeLambda("list-files", { queryStringParameters: { prefix: "uploads/" } });
+  return call("/list-files", "GET", null, { prefix: "uploads/" });
 }
 
-// --- Download ---
+// --- Get download URL
 export async function getDownloadUrl(key) {
-  return invokeLambda("download", { queryStringParameters: { key } });
+  return call("/download", "GET", null, { key });
 }
 
-// --- Delete ---
+// --- Delete file
 export async function deleteFile(key) {
-  return invokeLambda("delete", { body: JSON.stringify({ key }) });
+  return call("/delete", "POST", { key });
 }
 
-// --- Share ---
+// --- Share file (generates link + sends SQS → SES email)
 export async function shareFile(key, recipientEmail, senderEmail, expiresIn = 86400) {
-  return invokeLambda("share", { body: JSON.stringify({ key, recipientEmail, senderEmail, expiresIn }) });
+  return call("/share", "POST", { key, recipientEmail, senderEmail, expiresIn });
 }

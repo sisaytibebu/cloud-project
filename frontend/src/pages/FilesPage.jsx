@@ -16,7 +16,7 @@ export default function FilesPage() {
       const { files: data } = await listFiles();
       setFiles(data || []);
     } catch (err) {
-      setError("Failed to load files. Make sure LocalStack is running.");
+      setError("⚠️ Backend not connected. To run locally: start LocalStack with docker-compose up, then refresh.");
     } finally {
       setLoading(false);
     }
