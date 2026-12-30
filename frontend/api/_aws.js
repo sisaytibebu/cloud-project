@@ -1,18 +1,19 @@
 const AWS = require("aws-sdk");
 
-const LOCALSTACK_URL = process.env.LOCALSTACK_URL || "http://localhost:4566";
-const AUTH_TOKEN = process.env.LOCALSTACK_AUTH_TOKEN || "test";
+const ENDPOINT = process.env.LOCALSTACK_URL || "http://localhost:4566";
 
 const config = {
-  endpoint: LOCALSTACK_URL,
+  endpoint: ENDPOINT,
   region: "us-east-1",
-  accessKeyId: AUTH_TOKEN,
+  accessKeyId: "test",
   secretAccessKey: "test",
   s3ForcePathStyle: true,
 };
 
-const s3 = new AWS.S3(config);
-const sqs = new AWS.SQS(config);
-const ses = new AWS.SES(config);
-
-module.exports = { s3, sqs, ses };
+module.exports = {
+  s3: new AWS.S3(config),
+  sqs: new AWS.SQS(config),
+  ses: new AWS.SES(config),
+  BUCKET: process.env.BUCKET_NAME || "cloud-storage-bucket",
+  QUEUE_URL: process.env.QUEUE_URL || "http://localhost:4566/000000000000/file-events-queue",
+};
