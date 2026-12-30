@@ -1,0 +1,8 @@
+{
+    "main":  "index.js",
+    "name":  "list-files",
+    "version":  "1.0.0",
+    "dependencies":  {
+                         "aws-sdk":  "^2.1450.0"
+                     }
+}
