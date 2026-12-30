@@ -18,10 +18,5 @@
     { "src": "/api/delete",     "dest": "/api/delete.js" },
     { "src": "/api/share",      "dest": "/api/share.js" },
     { "src": "/(.*)",           "dest": "/index.html" }
-  ],
-  "env": {
-    "LOCALSTACK_URL": "@localstack_url",
-    "BUCKET_NAME":    "cloud-storage-bucket",
-    "QUEUE_URL":      "@queue_url"
-  }
+  ]
 }
